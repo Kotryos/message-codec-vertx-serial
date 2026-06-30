@@ -4,25 +4,32 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>com.github.constantinet</groupId>
-    <artifactId>message-codec-vertx-serial</artifactId>
-    <version>0.0.1</version>
-    <packaging>jar</packaging>
+    <groupId>dev.kotryos</groupId>
+    <artifactId>vertx-avro-codec-parent</artifactId>
+    <version>1.0.0</version>
+    <packaging>pom</packaging>
 
-    <name>message-codec-vertx-serial</name>
+    <name>vertx-avro-codec (parent)</name>
+    <description>Binary Vert.x event-bus MessageCodec backed by Apache Avro.</description>
+
+    <modules>
+        <module>order-schema</module>
+        <module>vertx-avro-codec</module>
+    </modules>
 
     <properties>
-        <project.java.version>21</project.java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <maven.compiler.release>21</maven.compiler.release>
 
-        <project.maven-compiler-plugin.version>3.13.0</project.maven-compiler-plugin.version>
-        <project.maven-surefire-plugin.version>3.5.2</project.maven-surefire-plugin.version>
-        <project.maven-shade-plugin.version>3.6.0</project.maven-shade-plugin.version>
+        <vertx.version>5.1.3</vertx.version>
+        <junit.version>5.14.0</junit.version>
+        <avro.version>1.12.1</avro.version>
+        <testcontainers.version>1.20.4</testcontainers.version>
+        <slf4j.version>2.0.16</slf4j.version>
 
-        <project.vertx.version>5.1.3</project.vertx.version>
-        <project.junit.version>5.14.0</project.junit.version>
-        <project.twitter-serial.version>0.1.6</project.twitter-serial.version>
-        <project.jmh.version>1.37</project.jmh.version>
+        <maven-compiler-plugin.version>3.13.0</maven-compiler-plugin.version>
+        <maven-surefire-plugin.version>3.5.2</maven-surefire-plugin.version>
+        <maven-failsafe-plugin.version>3.5.2</maven-failsafe-plugin.version>
     </properties>
 
     <dependencyManagement>
@@ -30,102 +37,65 @@
             <dependency>
                 <groupId>io.vertx</groupId>
                 <artifactId>vertx-dependencies</artifactId>
-                <version>${project.vertx.version}</version>
+                <version>${vertx.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
             <dependency>
                 <groupId>org.junit</groupId>
                 <artifactId>junit-bom</artifactId>
-                <version>${project.junit.version}</version>
+                <version>${junit.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.testcontainers</groupId>
+                <artifactId>testcontainers-bom</artifactId>
+                <version>${testcontainers.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.avro</groupId>
+                <artifactId>avro</artifactId>
+                <version>${avro.version}</version>
+            </dependency>
+            <!-- The library, so sibling modules can depend on it without repeating the version. -->
+            <dependency>
+                <groupId>dev.kotryos</groupId>
+                <artifactId>vertx-avro-codec</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <!-- The shared Avro schema artifact, used by the codec tests. -->
+            <dependency>
+                <groupId>dev.kotryos</groupId>
+                <artifactId>order-schema</artifactId>
+                <version>${project.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
 
-    <dependencies>
-        <dependency>
-            <groupId>io.vertx</groupId>
-            <artifactId>vertx-core</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.twitter.serial</groupId>
-            <artifactId>serial</artifactId>
-            <version>${project.twitter-serial.version}</version>
-        </dependency>
-
-        <!-- Jackson Databind is optional in vertx-core 5.x; the JSON-codec benchmark needs it
-             (JsonObject.mapFrom) and the data objects carry @JsonCreator. Version is managed by
-             the Vert.x BOM (jackson-bom). -->
-        <dependency>
-            <groupId>com.fasterxml.jackson.core</groupId>
-            <artifactId>jackson-databind</artifactId>
-        </dependency>
-
-        <!-- JMH benchmarks live in the main source set for now; a later phase moves them to a
-             dedicated source set so the library jar stays lean. -->
-        <dependency>
-            <groupId>org.openjdk.jmh</groupId>
-            <artifactId>jmh-core</artifactId>
-            <version>${project.jmh.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.openjdk.jmh</groupId>
-            <artifactId>jmh-generator-annprocess</artifactId>
-            <version>${project.jmh.version}</version>
-            <scope>provided</scope>
-        </dependency>
-
-        <dependency>
-            <groupId>io.vertx</groupId>
-            <artifactId>vertx-junit5</artifactId>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.junit.jupiter</groupId>
-            <artifactId>junit-jupiter</artifactId>
-            <scope>test</scope>
-        </dependency>
-    </dependencies>
-
     <build>
-        <plugins>
-            <plugin>
-                <artifactId>maven-compiler-plugin</artifactId>
-                <version>${project.maven-compiler-plugin.version}</version>
-                <configuration>
-                    <release>${project.java.version}</release>
-                </configuration>
-            </plugin>
-
-            <plugin>
-                <artifactId>maven-surefire-plugin</artifactId>
-                <version>${project.maven-surefire-plugin.version}</version>
-            </plugin>
-
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-shade-plugin</artifactId>
-                <version>${project.maven-shade-plugin.version}</version>
-                <executions>
-                    <execution>
-                        <phase>package</phase>
-                        <goals>
-                            <goal>shade</goal>
-                        </goals>
-                        <configuration>
-                            <finalName>${project.name}</finalName>
-                            <createDependencyReducedPom>false</createDependencyReducedPom>
-                            <transformers>
-                                <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
-                                    <mainClass>org.openjdk.jmh.Main</mainClass>
-                                </transformer>
-                            </transformers>
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin>
-        </plugins>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <version>${maven-compiler-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <artifactId>maven-surefire-plugin</artifactId>
+                    <version>${maven-surefire-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <artifactId>maven-failsafe-plugin</artifactId>
+                    <version>${maven-failsafe-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.avro</groupId>
+                    <artifactId>avro-maven-plugin</artifactId>
+                    <version>${avro.version}</version>
+                </plugin>
+            </plugins>
+        </pluginManagement>
     </build>
 </project>

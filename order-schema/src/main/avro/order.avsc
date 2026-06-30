@@ -1,0 +1,26 @@
+{
+  "type": "record",
+  "name": "Order",
+  "namespace": "dev.kotryos.vertxavro.order",
+  "doc": "An order aggregate: an id, a name, and its embedded line items. Shared by the Kafka topic and the Vert.x event bus.",
+  "fields": [
+    { "name": "id", "type": "long" },
+    { "name": "name", "type": "string" },
+    {
+      "name": "lineItems",
+      "type": {
+        "type": "array",
+        "items": {
+          "type": "record",
+          "name": "OrderLineItem",
+          "doc": "A line item embedded in an order; the parent order is implicit, so no orderId is needed.",
+          "fields": [
+            { "name": "id", "type": "long" },
+            { "name": "name", "type": "string" },
+            { "name": "quantity", "type": "int" }
+          ]
+        }
+      }
+    }
+  ]
+}
