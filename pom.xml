@@ -15,6 +15,7 @@
     <modules>
         <module>order-schema</module>
         <module>vertx-avro-codec</module>
+        <module>examples</module>
     </modules>
 
     <properties>
@@ -66,7 +67,7 @@
                 <artifactId>vertx-avro-codec</artifactId>
                 <version>${project.version}</version>
             </dependency>
-            <!-- The shared Avro schema artifact, used by the codec tests. -->
+            <!-- The shared Avro schema artifact, used by the codec tests and the examples. -->
             <dependency>
                 <groupId>dev.kotryos</groupId>
                 <artifactId>order-schema</artifactId>

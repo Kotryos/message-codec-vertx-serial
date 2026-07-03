@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>dev.kotryos</groupId>
+        <artifactId>vertx-avro-codec-parent</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>vertx-avro-codec-examples</artifactId>
+    <packaging>jar</packaging>
+
+    <name>vertx-avro-codec-examples</name>
+    <description>Kafka-to-event-bus example for vertx-avro-codec, proven by an integration test.</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>dev.kotryos</groupId>
+            <artifactId>vertx-avro-codec</artifactId>
+        </dependency>
+        <!-- The shared Order/OrderLineItem schema, the same types the codec tests use. -->
+        <dependency>
+            <groupId>dev.kotryos</groupId>
+            <artifactId>order-schema</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.vertx</groupId>
+            <artifactId>vertx-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.vertx</groupId>
+            <artifactId>vertx-kafka-client</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.vertx</groupId>
+            <artifactId>vertx-rx-java3</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.avro</groupId>
+            <artifactId>avro</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- Cluster manager for the integration test: two clustered Vert.x nodes give the event bus
+             a real TCP wire, so the codec's encodeToWire/decodeFromWire are actually exercised
+             (local delivery only ever calls transform). -->
+        <dependency>
+            <groupId>io.vertx</groupId>
+            <artifactId>vertx-hazelcast</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>kafka</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-simple</artifactId>
+            <version>${slf4j.version}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- The Kafka example's test is named *IT and runs in the verify phase (needs Docker),
+                 so a plain `mvn test` stays fast and Docker-free. -->
+            <plugin>
+                <artifactId>maven-failsafe-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>integration-test</goal>
+                            <goal>verify</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>
