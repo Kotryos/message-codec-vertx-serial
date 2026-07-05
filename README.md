@@ -14,6 +14,7 @@ generated record carries its own schema.
 | [`order-schema`](order-schema) | shared Avro schema (`Order`/`OrderLineItem`) and generated types, reused by the codec tests and the example |
 | [`vertx-avro-codec`](vertx-avro-codec) | the reusable library — the generic codec |
 | [`examples`](examples) | a Kafka → event-bus verticle built with RxJava 3, proven by an integration test over a clustered event bus |
+| [`benchmarks`](benchmarks) | JMH comparison of the Avro codec against Vert.x's default `JsonObject` codec and a Protobuf codec |
 
 ## Usage
 

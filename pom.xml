@@ -16,6 +16,7 @@
         <module>order-schema</module>
         <module>vertx-avro-codec</module>
         <module>examples</module>
+        <module>benchmarks</module>
     </modules>
 
     <properties>
