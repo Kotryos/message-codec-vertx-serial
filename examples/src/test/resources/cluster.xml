@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Hazelcast config for the integration test's two-node Vert.x cluster (vertx-hazelcast picks this
+  file up from the classpath automatically). Peers are discovered over TCP on loopback instead of
+  the multicast default, which depends on the host's network configuration and can silently leave
+  each node in its own single-member cluster.
+-->
+<hazelcast xmlns="http://www.hazelcast.com/schema/config"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           xsi:schemaLocation="http://www.hazelcast.com/schema/config
+                               http://www.hazelcast.com/schema/config/hazelcast-config-5.3.xsd">
+
+    <!-- A dedicated name, so test nodes can only ever join each other. -->
+    <cluster-name>vertx-avro-codec-it</cluster-name>
+
+    <network>
+        <interfaces enabled="true">
+            <interface>127.0.0.1</interface>
+        </interfaces>
+        <join>
+            <multicast enabled="false"/>
+            <tcp-ip enabled="true">
+                <member>127.0.0.1</member>
+            </tcp-ip>
+        </join>
+    </network>
+</hazelcast>

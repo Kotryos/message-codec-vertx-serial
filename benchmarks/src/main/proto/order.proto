@@ -1,0 +1,23 @@
+// Protobuf twin of order-schema's order.avsc, so the benchmark compares the two codecs
+// on a structurally identical payload.
+syntax = "proto3";
+
+package dev.kotryos.vertxavro.order.proto;
+
+option java_package = "dev.kotryos.vertxavro.order.proto";
+option java_multiple_files = true;
+// Explicit name for the generated file-descriptor holder class; the default ("Order", from the
+// file name) would clash with the Avro-generated Order.
+option java_outer_classname = "OrderProtoFile";
+
+message ProtoOrder {
+  int64 id = 1;
+  string name = 2;
+  repeated ProtoOrderLineItem line_items = 3;
+}
+
+message ProtoOrderLineItem {
+  int64 id = 1;
+  string name = 2;
+  int32 quantity = 3;
+}
